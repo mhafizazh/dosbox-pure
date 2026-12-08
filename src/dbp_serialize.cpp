@@ -278,10 +278,19 @@ void DBPSerialize_All(DBPArchive& ar, bool dos_running, bool game_running)
 		ar << magic << ar.version << invalid_state;
 		if (magic != 0xD05B5747) { ar.had_error = DBPArchive::ERR_LAYOUT; return; }
 		if (ar.version < 1 || ar.version > 9) { DBP_ASSERT(false); ar.had_error = DBPArchive::ERR_VERSION; return; }
-		if (ar.mode == DBPArchive::MODE_LOAD || ar.mode == DBPArchive::MODE_SAVE)
+		if (ar.mode == DBPArchive::MODE_SAVE)
 		{
 			if (!dos_running  || (invalid_state & 1)) { ar.had_error = DBPArchive::ERR_DOSNOTRUNNING; return; }
 			if (!game_running || (invalid_state & 2)) { ar.had_error = DBPArchive::ERR_GAMENOTRUNNING; return; }
+		}
+		else if (ar.mode == DBPArchive::MODE_LOAD)
+		{
+			ar.saved_invalid_state = invalid_state;
+
+			// DOS must be running, but the current game does not have to be:
+			// a valid game state contains its own running state.
+			if (!dos_running || (invalid_state & 1)) { ar.had_error = DBPArchive::ERR_DOSNOTRUNNING; return; }
+			if (invalid_state & 2)                   { ar.had_error = DBPArchive::ERR_GAMENOTRUNNING; return; }
 		}
 	}
 

@@ -77,7 +77,7 @@ struct DBPArchive
 	};
 
 	Bit8u mode, version, flags, had_error, warnings, error_info;
-
+	Bit8u saved_invalid_state = 0
 	// If this is set to true, the serializer will attempt have the same
 	// output size and data layout on successively stored states.
 	static bool accomodate_delta_encoding;
